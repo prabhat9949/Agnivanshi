@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <title>Delete your Agnivanshi Diary account</title>
+  <style>
+    :root { color-scheme: light; --ink:#211c18; --muted:#6e665f; --line:#e6ded5; --gold:#9b7135; --paper:#faf8f4; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:linear-gradient(145deg,#f6f1e8,#fff 55%,#f2ede6); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    main { width:min(100% - 32px,620px); margin:48px auto; }
+    .card { overflow:hidden; background:#fff; border:1px solid var(--line); border-radius:24px; box-shadow:0 18px 55px #44341d12; }
+    header { padding:30px 32px 25px; background:var(--paper); border-bottom:1px solid var(--line); text-align:center; }
+    .mark { display:inline-grid; place-items:center; width:44px; height:44px; border-radius:15px; background:#312820; color:#fff; font-family:Georgia,serif; font-size:23px; }
+    h1 { margin:14px 0 4px; font:700 27px/1.2 Georgia,"Times New Roman",serif; }
+    header p,.note { margin:0; color:var(--muted); }
+    section { padding:28px 32px 32px; }
+    h2 { margin:0 0 12px; font-size:18px; }
+    label { display:block; margin:15px 0 6px; font-size:14px; font-weight:600; }
+    input { display:block; width:100%; min-height:48px; border:1px solid #cfc5bb; border-radius:11px; padding:11px 13px; color:var(--ink); background:#fff; font:inherit; }
+    input:focus { outline:3px solid #9b713526; border-color:var(--gold); }
+    button { min-height:48px; border:0; border-radius:11px; padding:0 18px; background:#312820; color:#fff; font:600 15px system-ui,sans-serif; cursor:pointer; }
+    button.secondary { border:1px solid var(--line); background:#fff; color:var(--ink); }
+    button.danger { background:#992d24; }
+    button:disabled { cursor:wait; opacity:.55; }
+    .actions { display:grid; gap:10px; margin-top:20px; }
+    .divider { display:flex; align-items:center; gap:12px; margin:18px 0; color:var(--muted); font-size:12px; }
+    .divider::before,.divider::after { content:""; flex:1; height:1px; background:var(--line); }
+    .warning { margin:18px 0 0; padding:14px 15px; border:1px solid #eadfcf; border-radius:12px; background:#fbf7ef; color:#554735; font-size:14px; }
+    .status { min-height:24px; margin:14px 0 0; color:var(--muted); font-size:14px; }
+    .status.error { color:#a12d24; }
+    .hidden { display:none !important; }
+    footer { padding:0 32px 28px; color:var(--muted); font-size:13px; }
+    @media(max-width:480px) { main { margin:18px auto; } header,section { padding-left:22px; padding-right:22px; } footer { padding-left:22px; padding-right:22px; } }
+  </style>
+</head>
+<body>
+<main>
+  <article class="card">
+    <header>
+      <span class="mark" aria-hidden="true">A</span>
+      <h1>Delete your account</h1>
+      <p>Agnivanshi Diary account and data removal</p>
+    </header>
+    <section id="signInPanel">
+      <h2>Verify your identity</h2>
+      <p class="note">Use the same sign-in method as in Agnivanshi Diary. If you registered with Google, use Continue with Google. Never enter your Google account password in this form.</p>
+      <form id="emailForm">
+        <label for="email">Gmail address</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">Agnivanshi account password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <div class="actions"><button id="emailButton" type="submit">Sign in securely</button></div>
+      </form>
+      <button id="resetButton" class="secondary" type="button" style="margin-top:10px;width:100%">Forgot Agnivanshi password?</button><div class="divider">OR</div>
+      <button id="googleButton" class="secondary" type="button" style="width:100%">Continue with Google</button>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+    <section id="deletePanel" class="hidden">
+      <h2>Confirm account deletion</h2>
+      <p id="identity" class="note"></p>
+      <p class="warning">This requests permanent deletion of your Firebase sign-in, profile and known cloud records: cases, hearings, payments, tasks, activity and cloud backup. After confirmation, you must reauthenticate before any records are removed. This page cannot erase local Android records, exported files, unknown nested collections or copies held by other apps. Do not use the Android app during deletion.</p>
+      <div id="reauthBox" class="hidden"><label for="reauthPassword">Confirm Agnivanshi password</label><input id="reauthPassword" type="password" autocomplete="current-password"></div><label for="confirmWord">Type DELETE to continue</label>
+      <input id="confirmWord" autocomplete="off" spellcheck="false">
+      <div class="actions"><button id="deleteButton" class="danger" type="button" disabled>Delete account and data</button><button id="signOutButton" class="secondary" type="button">Sign out</button></div>
+      <p id="deleteStatus" class="status" role="status" aria-live="polite"></p>
+    </section>
+    <footer>Deletion requires an internet connection. Use the original sign-in method for your existing account. Google sign-in can briefly create a new authentication account; this page attempts to remove that new account and rejects the login. Unverified accounts must verify their email before using this page. If a temporary connection error interrupts the process, sign in again here and retry; the page will continue removing any remaining Firebase records.</footer>
+  </article>
+</main>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+  import { getAuth, setPersistence, inMemoryPersistence, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut, deleteUser, onAuthStateChanged, sendPasswordResetEmail, reauthenticateWithPopup, reauthenticateWithCredential, EmailAuthProvider, getAdditionalUserInfo } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+  import { getFirestore, doc, getDocFromServer, collection, getDocsFromServer, limit, query, writeBatch, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDmlEUxitapp7NZC-QBOi8PewQa9m6r-V0",
+    authDomain: "agnivanshi-3ddbd.firebaseapp.com",
+    databaseURL: "https://agnivanshi-3ddbd-default-rtdb.firebaseio.com",
+    projectId: "agnivanshi-3ddbd",
+    storageBucket: "agnivanshi-3ddbd.firebasestorage.app",
+    messagingSenderId: "906030607724",
+    appId: "1:906030607724:web:d1f0ae0b797cbf84e8d749"
+  };
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  await setPersistence(auth, inMemoryPersistence);
+  const signInPanel = document.getElementById("signInPanel");
+  const deletePanel = document.getElementById("deletePanel");
+  const status = document.getElementById("status");
+  const deleteStatus = document.getElementById("deleteStatus");
+  const emailButton = document.getElementById("emailButton");
+  const googleButton = document.getElementById("googleButton");
+  const deleteButton = document.getElementById("deleteButton");
+  let currentUser = null;
+  let deleting = false;
+  let signedInAt = 0;
+  let loginMethod = null;
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({prompt: "select_account"});
+  function explain(e) {
+    const messages = {"auth/unauthorized-domain":"Add prabhat9949.github.io to Firebase Authentication authorized domains.", "auth/operation-not-allowed":"Enable the corresponding sign-in provider in Firebase Authentication.", "auth/popup-blocked":"Allow pop-ups for this website and retry in Chrome or Edge.", "auth/popup-closed-by-user":"Google sign-in was closed. Please try again.", "auth/invalid-credential":"Sign-in failed. Use your original Agnivanshi login method or reset your app password.", "auth/network-request-failed":"Network error. Check your connection and browser restrictions.", "auth/account-exists-with-different-credential":"Use the original sign-in method for this account.", "auth/too-many-requests":"Too many attempts. Wait and try again.", "auth/requires-recent-login":"Sign in again and retry.", "permission-denied":"Firestore denied access. Check deployed rules and Web App Check configuration."};
+    return (messages[e.code] || e.message || "Request failed.") + (e.code ? " ("+e.code+")" : "");
+  }
+  document.getElementById("resetButton").onclick = async () => {
+    try { const email = document.getElementById("email").value.trim(); if (!/^[A-Z0-9._%+-]+@gmail\.com$/i.test(email)) throw new Error("Enter your Gmail address first."); await sendPasswordResetEmail(auth,email); showStatus(status,"If eligible, a password reset email will be sent. Google-only users should use Continue with Google."); } catch(e) { showStatus(status,explain(e),true); }
+  };
+
+  function showStatus(target, text, isError = false) {
+    target.textContent = text;
+    target.classList.toggle("error", isError);
+  }
+  function validAccount(user) {
+    return user && user.emailVerified && /^[A-Z0-9._%+-]+@gmail\.com$/i.test(user.email || "");
+  }
+  onAuthStateChanged(auth, user => {
+    if (user) return;
+    currentUser = user;
+    signedInAt = user ? Date.now() : 0;
+    document.getElementById("confirmWord").value = "";
+    deleteButton.disabled = true;
+    document.getElementById("password").value = "";
+    const allowed = false;
+    signInPanel.classList.toggle("hidden", allowed);
+    deletePanel.classList.toggle("hidden", !allowed);
+    if (allowed) document.getElementById("identity").textContent = `Signed in as ${user.email}`;
+    
+  });
+
+  function showConfirmation(user) { document.getElementById("reauthBox").classList.toggle("hidden",loginMethod!=="password"); currentUser=user; signedInAt=Date.now(); signInPanel.classList.add("hidden"); deletePanel.classList.remove("hidden"); document.getElementById("identity").textContent=`Signed in as ${user.email}`; }
+  document.getElementById("emailForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    emailButton.disabled = true;
+    googleButton.disabled = true;
+    showStatus(status, "Verifying your account…");
+    try {
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      if (!/^[A-Z0-9._%+-]+@gmail\.com$/i.test(email)) throw new Error("Use the verified Gmail address connected to your account.");
+      loginMethod = "password";
+      const result = await signInWithEmailAndPassword(auth, email, document.getElementById("password").value);
+      if (!validAccount(result.user)) throw new Error("Verify this Gmail address before requesting deletion.");
+      showConfirmation(result.user);
+    } catch (error) {
+      await signOut(auth);
+      showStatus(status, explain(error), true);
+    } finally { emailButton.disabled = false; googleButton.disabled = false; document.getElementById("password").value = ""; }
+  });
+
+  googleButton.addEventListener("click", async () => {
+    googleButton.disabled = true;
+    emailButton.disabled = true;
+    showStatus(status, "Opening Google sign-in…");
+    try {
+      loginMethod = "google";
+      const result = await signInWithPopup(auth, provider);
+      if (getAdditionalUserInfo(result)?.isNewUser) { await deleteUser(result.user); throw new Error("No existing Google sign-in account was found. Use your original Agnivanshi sign-in method."); }
+      if (!validAccount(result.user)) throw new Error("Use the verified Gmail account connected to Agnivanshi Diary.");
+      showConfirmation(result.user);
+    } catch (error) {
+      await signOut(auth);
+      showStatus(status, explain(error), true);
+    } finally { googleButton.disabled = false; emailButton.disabled = false; }
+  });
+
+  document.getElementById("confirmWord").addEventListener("input", event => {
+    deleteButton.disabled = deleting || event.target.value.trim() !== "DELETE";
+  });
+  document.getElementById("signOutButton").addEventListener("click", () => signOut(auth));
+
+  async function deleteCollection(accountRef, name) {
+    const target = collection(accountRef, name);
+    while (true) {
+      const page = await getDocsFromServer(query(target, limit(200)));
+      if (page.empty) return;
+      const docs = page.docs;
+      for (let index = 0; index < docs.length; index += 20) {
+        const batch = writeBatch(db);
+        docs.slice(index, index + 20).forEach(item => batch.delete(item.ref));
+        await batch.commit();
+      }
+    }
+  }
+
+  deleteButton.addEventListener("click", async () => {
+    if (deleting || !validAccount(currentUser) || document.getElementById("confirmWord").value.trim() !== "DELETE") return;
+    const user = currentUser;
+    if (Date.now() - signedInAt > 120000) {
+      await signOut(auth);
+      showStatus(status, "For your security, sign in again before deleting your account.");
+      return;
+    }
+    deleting = true;
+    deleteButton.disabled = true;
+    document.getElementById("signOutButton").disabled = true;
+    showStatus(deleteStatus, "Removing Firebase records…");
+    try {
+      if (loginMethod === "google") { await reauthenticateWithPopup(user, provider); } else { const password = document.getElementById("reauthPassword").value; if (!password) throw new Error("Enter your Agnivanshi password to confirm deletion."); await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email,password)); }
+      document.getElementById("reauthPassword").value="";
+      await user.getIdToken(true);
+      const accountRef = doc(db, "advocates", user.uid);
+      const profile = await getDocFromServer(accountRef);
+      if (profile.exists() && profile.data().accountDeleting !== true) await updateDoc(accountRef, { accountDeleting: true });
+      for (const name of ["cases", "hearings", "payments", "tasks", "activity", "cloud_backup"]) {
+        await deleteCollection(accountRef, name);
+      }
+      for (const name of ["cases", "hearings", "payments", "tasks", "activity", "cloud_backup"]) {
+        const remaining = await getDocsFromServer(query(collection(accountRef, name), limit(1)));
+        if (!remaining.empty) throw new Error(`Firebase still has records in ${name}. Retry while connected.`);
+      }
+      const finalProfile = await getDocFromServer(accountRef);
+      if (finalProfile.exists()) await deleteDoc(accountRef);
+      await deleteUser(user);
+      showStatus(status, "Your sign-in account and the listed cloud records have been deleted. Local device copies and other records are not verified by this page.");
+      signInPanel.classList.remove("hidden");
+      deletePanel.classList.add("hidden");
+    } catch (error) {
+      showStatus(deleteStatus, "Deletion did not finish. Sign in again and retry to remove any remaining Firebase data. " + explain(error), true);
+          } finally {
+      document.getElementById("reauthPassword").value="";
+      deleting = false;
+      deleteButton.disabled = !currentUser || document.getElementById("confirmWord").value.trim() !== "DELETE";
+      document.getElementById("signOutButton").disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
+
